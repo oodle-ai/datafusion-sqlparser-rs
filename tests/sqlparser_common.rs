@@ -11198,7 +11198,7 @@ fn parse_with_recursion_limit() {
 
 #[test]
 fn parse_escaped_string_with_unescape() {
-    fn assert_mysql_query_value(dialects: &TestedDialects, sql: &str, quoted: &str) {
+    fn assert_query_value(dialects: &TestedDialects, sql: &str, quoted: &str) {
         match dialects.one_statement_parses_to(sql, "") {
             Statement::Query(query) => match *query.body {
                 SetExpr::Select(value) => {
@@ -11226,23 +11226,23 @@ fn parse_escaped_string_with_unescape() {
     });
 
     let sql = r"SELECT 'I\'m fine'";
-    assert_mysql_query_value(escaping_dialects, sql, "I'm fine");
+    assert_query_value(escaping_dialects, sql, "I'm fine");
 
     let sql = r#"SELECT 'I''m fine'"#;
-    assert_mysql_query_value(escaping_dialects, sql, "I'm fine");
+    assert_query_value(escaping_dialects, sql, "I'm fine");
 
     let sql = r#"SELECT 'I\"m fine'"#;
-    assert_mysql_query_value(escaping_dialects, sql, "I\"m fine");
+    assert_query_value(escaping_dialects, sql, "I\"m fine");
 
     let sql = r"SELECT 'Testing: \0 \\ \% \_ \b \n \r \t \Z \a \h \ '";
-    assert_mysql_query_value(
+    assert_query_value(
         no_wildcard_exception,
         sql,
         "Testing: \0 \\ % _ \u{8} \n \r \t \u{1a} \u{7} h  ",
     );
 
-    // check MySQL doesn't remove backslash from escaped LIKE wildcards
-    assert_mysql_query_value(
+    // Check dialects that keep backslashes before LIKE wildcards.
+    assert_query_value(
         with_wildcard_exception,
         sql,
         "Testing: \0 \\ \\% \\_ \u{8} \n \r \t \u{1a} \u{7} h  ",

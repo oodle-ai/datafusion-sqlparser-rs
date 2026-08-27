@@ -285,14 +285,13 @@ pub trait Dialect: Debug + Any {
 
     /// Determine whether the dialect strips the backslash when escaping LIKE wildcards (%, _).
     ///
-    /// [MySQL] has a special case when escaping single quoted strings which leaves these unescaped
-    /// so they can be used in LIKE patterns without double-escaping (as is necessary in other
-    /// escaping dialects, such as [Snowflake]). Generally, special characters have escaping rules
-    /// causing them to be replaced with a different byte sequences (e.g. `'\0'` becoming the zero
-    /// byte), and the default if an escaped character does not have a specific escaping rule is to
-    /// strip the backslash (e.g. there is no rule for `h`, so `'\h' = 'h'`). MySQL's special case
-    /// for ignoring LIKE wildcard escapes is to *not* strip the backslash, so that `'\%' = '\\%'`.
-    /// This applies to all string literals though, not just those used in LIKE patterns.
+    /// Some dialects keep these backslashes so that LIKE patterns do not need double escaping.
+    /// Other escaping dialects, such as [Snowflake], remove them. Generally, special characters
+    /// have escaping rules that replace them with different byte sequences (e.g. `'\0'` becomes the
+    /// zero byte). If an escaped character does not have a specific rule, the default behavior is to
+    /// strip the backslash (e.g. there is no rule for `h`, so `'\h' = 'h'`). [MySQL], for example,
+    /// keeps LIKE wildcard escapes so that `'\%' = '\\%'`. This behavior applies to all string
+    /// literals, not only to literals used in LIKE patterns.
     ///
     /// ```text
     /// mysql> select '\_', hex('\\'), hex('_'), hex('\_');

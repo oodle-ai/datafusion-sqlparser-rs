@@ -1845,6 +1845,12 @@ fn parse_inner_array_join() {
     }
 }
 
+#[test]
+fn parse_like_with_escaped_wildcards() {
+    clickhouse().verified_only_select(r#"SELECT 'foo_bar' LIKE '%foo\_bar%'"#);
+    clickhouse().verified_only_select(r#"SELECT 'foo%bar' LIKE '%foo\%bar%'"#);
+}
+
 fn clickhouse() -> TestedDialects {
     TestedDialects::new(vec![Box::new(ClickHouseDialect {})])
 }
